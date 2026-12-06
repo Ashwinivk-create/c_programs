@@ -2,22 +2,21 @@
 #include <string.h>
 
 #define MAX_TRANSACTIONS 100
-int transactionIds[MAX_TRANSACTIONS];
-char transactionGames[MAX_TRANSACTIONS][50];
-float transactionAmounts[MAX_TRANSACTIONS];
-int transactionStatuses[MAX_TRANSACTIONS];
-int transactionCount = 0;
-
 
 struct Transaction
 {
- int transactionId;
- char gameName[50];
- float price;
- int quantity;
- float total;
- int status;
+    int transactionId;
+    char gameName[50];
+    float price;
+    int quantity;
+    float total;
+    int status;
 };
+
+struct Transaction transactions[MAX_TRANSACTIONS];
+
+int transactionCount = 0;
+int nextTransactionId = 1001;
 
 void sellTicket();
 void menu();
@@ -41,7 +40,18 @@ void menu(){
             printf("\n");
 
              printf("Enter Your Choice: \n");
-            scanf("%d", &choice);
+            if (scanf("%d", &choice) != 1)
+   {
+         printf("Invalid input. Please enter a number.\n\n");
+
+           int ch;
+
+            while ((ch = getchar()) != '\n' && ch != EOF)
+           {
+           }
+            choice =0;
+           continue;
+    }
        
 
         switch (choice)
@@ -85,10 +95,17 @@ void menu(){
 
 void sellTicket(){
 
+     if (transactionCount >= MAX_TRANSACTIONS)
+    {
+        printf("Cannot process sale. Transaction storage is full.\n");
+        return;
+    }
+
     struct Transaction sale ;
-    int gameChoice;
-    int confirm =0;
-    static int transactionId = 1000;
+
+    int gameChoice = 0;
+    int confirm = 0;
+
 
      do{
         printf("Available games are : \n");
@@ -98,7 +115,19 @@ void sellTicket(){
         printf("3. Mega Draw    -    200\n\n");
 
         printf("SelectGame : ");
-        scanf("%d", &gameChoice);
+
+        if (scanf("%d", &gameChoice) != 1)
+   {
+         printf("Invalid input. Please enter a number.\n");
+
+           int ch;
+
+            while ((ch = getchar()) != '\n' && ch != EOF)
+           {
+           }
+            gameChoice =0;
+           continue;
+    }
 
     switch (gameChoice)
     {
@@ -125,13 +154,25 @@ void sellTicket(){
 
 do{
 printf("Enter the quantity (1-30) : \n");
-scanf("%d", &sale.quantity);
+ if (scanf("%d", &sale.quantity) != 1)
+    {
+        printf("Invalid input. Enter a number.\n");
+
+        int ch;
+
+        while ((ch = getchar()) != '\n' && ch != EOF)
+        {
+        }
+
+        sale.quantity = 0;
+        continue;
+    }
 printf("\n");
 
 if(sale.quantity < 1 || sale.quantity > 30){
   printf("Invalid enter between 1-30\n\n");
 }
-}while (sale.quantity < 1 && sale.quantity > 30);
+}while (sale.quantity < 1 || sale.quantity > 30);
 
     sale.total = sale.price * sale.quantity;
 
@@ -151,15 +192,41 @@ if(sale.quantity < 1 || sale.quantity > 30){
    
 
     printf("Enter Choice:\n");
-    scanf("%d", &confirm);
+     if (scanf("%d", &confirm) != 1)
+    {
+        printf("Invalid input. Enter a number.\n");
+
+        int ch;
+
+        while ((ch = getchar()) != '\n' && ch != EOF)
+        {
+        }
+        confirm = 0;
+        continue;
+    }
 
     switch (confirm)
     {
     case 1:
-        transactionId++;
-        printf("Sale confirmed\n");
-         printf("Transaction ID: %d\n", transactionId);
+       if (transactionCount >= MAX_TRANSACTIONS)
+    {
+        printf("Transaction storage is full.\n");
         break;
+    }
+
+    sale.transactionId = nextTransactionId;
+    sale.status = 1;  // APPROVED
+
+    transactions[transactionCount] = sale;
+
+    transactionCount++;
+    nextTransactionId++;
+
+    printf("Sale confirmed.\n");
+    printf("Transaction ID: %d\n", sale.transactionId);
+
+        break;
+
     case 2:
     printf("Sale cancelled before submission\n");
         break;
